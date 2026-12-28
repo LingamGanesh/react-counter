@@ -6,6 +6,7 @@ import { Supplier } from '../models/Supplier.js';
 import { Product } from '../models/Product.js';
 import { SupplierQuotation } from '../models/SupplierQuotation.js';
 import { recordAudit } from '../services/audit.js';
+import { calculateOffer } from '../services/offerCalculator.js';
 
 export const businessRouter = Router();
 businessRouter.use(requireAuth);
@@ -161,4 +162,32 @@ businessRouter.post('/supplier-quotations', async (req, res, next) => {
     await recordAudit({ ...scope(req), actorId: req.auth.sub, action: 'create', entityType: 'SupplierQuotation', entityId: quotation._id, summary: 'Added supplier quotation as unverified evidence' });
     res.status(201).json({ data: quotation, note: 'Quotation is unverified until independently checked.' });
   } catch (error) { next(error); }
+});
+
+
+const offerCalculationSchema = z.object({
+  supplierUnitCost: z.number().finite().min(0),
+  sellingUnitPrice: z.number().finite().min(0),
+  quantity: z.number().int().positive(),
+  minimumOrderQuantity: z.number().int().positive().optional(),
+  freightTotal: z.number().finite().min(0).optional(),
+  handlingTotal: z.number().finite().min(0).optional(),
+  packagingPerUnit: z.number().finite().min(0).optional(),
+  otherVariableCostPerUnit: z.number().finite().min(0).optional(),
+  commissionType: z.enum(['none', 'percent', 'fixed_per_unit']).optional(),
+  commissionValue: z.number().finite().min(0).optional(),
+  fixedCampaignCost: z.number().finite().min(0).optional(),
+  taxRatePercent: z.number().min(0).max(100).nullable().optional(),
+  sellingTaxTreatment: z.enum(['unknown', 'inclusive', 'exclusive', 'exempt']),
+  supplierCostTaxTreatment: z.enum(['unknown', 'inclusive', 'exclusive', 'exempt']),
+  comparableRetailerPrice: z.number().finite().min(0).nullable().optional(),
+  supplierPaymentDueBeforeDispatch: z.boolean().optional(),
+  expectedRetailerCollectionDays: z.number().int().min(0).nullable().optional()
+}).strict();
+
+businessRouter.post('/offers/calculate', (req, res) => {
+  const parsed = offerCalculationSchema.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: { code: 'VALIDATION_ERROR', details: parsed.error.flatten() } });
+  const result = calculateOffer(parsed.data);
+  res.json({ data: result, note: 'This is a calculation preview based only on entered assumptions. It is not a verified supplier quote or tax determination.' });
 });
