@@ -4,6 +4,7 @@ import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
 import mongoose from 'mongoose';
 import { env } from './config/env.js';
+import { authRouter } from './routes/auth.js';
 import { notFound, errorHandler } from './middleware/errors.js';
 
 export const app = express();
@@ -21,5 +22,6 @@ app.get('/api/ready', (req, res) => {
   res.status(databaseReady ? 200 : 503).json({ status: databaseReady ? 'ready' : 'not_ready', database: databaseReady ? 'connected' : 'disconnected' });
 });
 
+app.use('/api/auth', authRouter);
 app.use(notFound);
 app.use(errorHandler);
