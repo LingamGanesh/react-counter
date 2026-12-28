@@ -1,28 +1,33 @@
 # FounderOS Feature Registry
 
 Status definitions: planned, in_development, implemented, tested, blocked.
-"Implemented" means code exists. "Tested" requires passing automated tests for the feature.
+"Implemented" means code exists. "Tested" requires relevant automated checks to pass.
 
-| Feature | Module | Status | Dependencies | Required integration | Test coverage |
-|---|---|---|---|---|---|
-| Existing FounderOS 12 frontend modules | Core UI | implemented | Existing React/Vite app | None | Build status pending |
-| Environment validation | Backend foundation | implemented | Node.js, Zod | Server environment | Automated tests added |
-| MongoDB connection + readiness endpoint | Backend foundation | implemented | MongoDB URI | MongoDB instance | Connection smoke test pending |
-| User registration and login | Authentication | implemented | User, Business, Membership models | MongoDB | API integration tests pending |
-| Business workspace and membership schemas | Multi-tenant foundation | implemented | MongoDB | None | Model/API tests pending |
-| Audit event schema and writer | Audit | implemented | MongoDB | None | Integration tests pending |
-| Retailer CRUD API | Retailer CRM | implemented | Auth, business scope, MongoDB | Frontend integration pending | API integration tests pending |
-| Supplier CRUD API | Supplier management | implemented | Auth, business scope, MongoDB | Frontend integration pending | API integration tests pending |
-| Product catalogue CRUD API | Product catalogue | implemented | Auth, business scope, MongoDB | Frontend integration pending | API integration tests pending |
-| Supplier quotation capture | Procurement | implemented | Supplier, Product | Evidence verification by user | API integration tests pending |
-| Weekly offer calculation preview | Pricing engine | implemented | User-entered costs and tax treatment | None | Unit tests added |
-| Offer persistence and approval workflow | Pricing engine | planned | Offer model, roles, audit | None | Not started |
-| Pre-orders and order management | Sales operations | planned | Retailer, Offer, Product | Notifications later | Not started |
-| Purchase orders and goods receipt | Procurement | planned | Supplier, quotations, orders | Supplier portal later | Not started |
-| Inventory and warehouse | Inventory | planned | Product, purchase orders | Barcode support later | Not started |
-| Receivables/payables and cashbook | Finance | planned | Orders, purchases, payment records | Bank integration optional | Not started |
-| Logistics and delivery proof | Logistics | planned | Orders, vehicles, routes | Maps/GPS optional | Not started |
-| Real AI Business Mentor | AI | planned | Authorized business data, evidence retrieval | Server-side AI provider credentials | Not started |
-| Cloud sync and retailer/supplier portals | Platform | planned | Auth, APIs, tenant isolation | Hosting and notifications | Not started |
+| Feature | Module | Status | Dependencies | Test coverage |
+|---|---|---|---|---|
+| Existing 12 frontend modules | Core UI | implemented | React/Vite/localStorage | Existing UI; full workflow test pending |
+| Environment validation | Backend | implemented | Node.js, Zod | Environment tests added |
+| MongoDB connection/readiness | Backend | implemented | MongoDB URI | Live DB integration test pending |
+| User registration/login | Authentication | implemented | MongoDB, JWT, bcrypt | API integration tests pending |
+| Auth endpoint rate limit | Security | implemented | Express rate limit | Integration test pending |
+| Active workspace membership guard | Security | implemented | Membership, Business | Integration test pending |
+| Role-based mutation permissions | Security | implemented | JWT + membership role | Integration test pending |
+| Business workspace and membership models | Multi-tenant foundation | implemented | MongoDB | Integration test pending |
+| Audit event schema/writer | Audit | implemented | MongoDB | Integration test pending |
+| Retailer CRUD API | Retailer CRM | implemented | Auth, workspace, MongoDB | Integration test pending |
+| Supplier CRUD API | Supplier management | implemented | Auth, workspace, MongoDB | Integration test pending |
+| Product catalogue CRUD API | Product catalogue | implemented | Auth, workspace, MongoDB | Integration test pending |
+| Supplier quotation capture | Procurement | implemented | Supplier, Product, evidence metadata | Integration test pending |
+| Offer calculation preview API | Pricing | implemented | User-entered cost assumptions | Unit tests added; CI pending |
+| Offer persistence/approval workflow | Pricing | planned | Offer model, roles, audit | Not started |
+| Frontend authentication/API connection | Client integration | planned | API client, auth UX | Not started |
+| Retailer/Supplier/Product frontend screens | Client integration | planned | API client, forms | Not started |
+| Pre-orders and order management | Sales | planned | Retailer, Offer, Product | Not started |
+| Purchase orders and goods receipt | Procurement | planned | Supplier, quotation, orders | Not started |
+| Inventory and warehouse | Inventory | planned | Product, purchase orders | Not started |
+| Receivables/payables and cashbook | Finance | planned | Orders, purchases, payment records | Not started |
+| Logistics and delivery proof | Logistics | planned | Orders, vehicles, routes | Not started |
+| Real AI Business Mentor | AI | planned | Authorized data retrieval, evidence | Not started |
+| Cloud sync and external portals | Platform | planned | Auth, tenant isolation, hosting | Not started |
 
-No feature is labelled tested until CI and relevant automated tests pass.
+No feature is labelled tested until the relevant automated tests pass.
