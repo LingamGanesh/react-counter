@@ -161,3 +161,27 @@ The Cloud Operations screen includes a Finance & Cashbook tab backed by the manu
 ## Browser voice input
 
 Text and notes fields in the local-first forms and cloud operations screens provide a user-initiated microphone dictation control where browser speech recognition is supported. The transcript is inserted into the field for review; the user must still save the form. The app does not persist or upload raw microphone audio. Browser microphone permission and a supported browser are required.
+
+
+## Retailer invoices
+
+| Method | Path | Role | Purpose |
+|---|---|---|---|
+| GET | `/invoices?page=1&limit=25` | Any active workspace member | List issued invoice snapshots |
+| POST | `/invoices/from-sales-order/:salesOrderId` | Owner, admin, manager | Issue one invoice from a fulfilled sales order |
+
+Issue request example:
+```json
+{
+  "invoiceNumber": "INV-2027-0001",
+  "taxTreatment": "not_assessed",
+  "dueDate": "2027-01-31T00:00:00.000Z",
+  "notes": "Payment terms only when confirmed"
+}
+```
+
+Tax treatment is mandatory and must be one of `not_assessed`, `no_tax`, or `manual_tax_amount`. When using `manual_tax_amount`, supply `taxAmountPaise` as a positive safe integer. No GST rate is inferred. `not_assessed` is explicitly not a statutory tax invoice; confirm applicable legal and tax requirements with a qualified accountant before real-world use.
+
+An invoice can be issued only for a fulfilled sales order in the active workspace. A unique workspace/order index prevents a second invoice for the same order; invoice numbers are unique per workspace. The invoice captures a retailer and sales-line snapshot so later CRM/product edits do not rewrite the issued document. Monetary values are stored as integer INR paise. Invoice creation and its audit event are transactional and therefore require MongoDB replica-set transactions.
+
+Invoices are immutable after issue in this increment. There is no void/credit-note workflow, customer collection/payment allocation, outstanding balance, PDF/e-invoice generation or GST filing integration yet. Issuing an invoice does not mean the retailer has paid.
