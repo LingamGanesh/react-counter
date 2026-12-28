@@ -1,4 +1,4 @@
-import { Router } from 'express';
+import express, { Router } from 'express';
 import { z } from 'zod';
 import { requireAuth, requireRole } from '../middleware/auth.js';
 import { requireWorkspace } from '../middleware/workspace.js';
@@ -8,6 +8,7 @@ import { Product } from '../models/Product.js';
 import { SupplierQuotation } from '../models/SupplierQuotation.js';
 import { recordAudit } from '../services/audit.js';
 import { calculateOffer } from '../services/offerCalculator.js';
+import { RetailerVoiceMemo } from '../models/RetailerVoiceMemo.js';
 
 export const businessRouter = Router();
 businessRouter.use(requireAuth, requireWorkspace);
@@ -28,7 +29,15 @@ const retailerSchema = z.object({
     capturedAt: z.coerce.date().optional()
   }).optional(),
   segment: z.enum(['new', 'active', 'high_potential', 'inactive']).optional(),
-  notes: z.string().max(2000).optional()
+  notes: z.string().max(2000).optional(),
+  visitDate: z.coerce.date().nullable().optional(),
+  productsObserved: z.string().max(3000).optional(),
+  observedPrices: z.string().max(3000).optional(),
+  estimatedDemand: z.string().max(2000).optional(),
+  competitorNotes: z.string().max(3000).optional(),
+  creditTermsObserved: z.string().max(1000).optional(),
+  nextFollowUpDate: z.coerce.date().nullable().optional(),
+  researchNotes: z.string().max(5000).optional()
 }).strict();
 const supplierSchema = z.object({
   name: z.string().trim().min(2).max(160),
@@ -140,6 +149,55 @@ function mountCrud(path, Model, schema, label, searchableFields) {
 mountCrud('/retailers', Retailer, retailerSchema, 'Retailer', ['shopName', 'ownerName', 'phone', 'village', 'mandal']);
 mountCrud('/suppliers', Supplier, supplierSchema, 'Supplier', ['name', 'contactPerson', 'phone']);
 mountCrud('/products', Product, productSchema, 'Product', ['name', 'sku', 'brand', 'category']);
+
+
+const voiceMimeTypes = new Set(['audio/webm', 'audio/webm;codecs=opus', 'audio/ogg', 'audio/mp4', 'audio/wav']);
+businessRouter.get('/retailers/:id/voice-memos', async (req, res, next) => {
+  try {
+    const id = idSchema.safeParse(req.params.id);
+    if (!id.success) return res.status(400).json({ error: { code: 'INVALID_ID', message: 'Invalid retailer id' } });
+    const retailer = await Retailer.findOne({ _id: id.data, ...scope(req), status: 'active' }).select('_id').lean();
+    if (!retailer) return res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Retailer not found' } });
+    const items = await RetailerVoiceMemo.find({ retailerId: retailer._id, ...scope(req) })
+      .select('-audio').sort({ createdAt: -1 }).limit(100).lean();
+    res.json({ data: items });
+  } catch (error) { next(error); }
+});
+
+businessRouter.post('/retailers/:id/voice-memos',
+  requireRole('owner', 'admin', 'manager', 'sales'),
+  express.raw({ type: ['audio/webm', 'audio/ogg', 'audio/mp4', 'audio/wav'], limit: '5mb' }),
+  async (req, res, next) => {
+    try {
+      const id = idSchema.safeParse(req.params.id);
+      if (!id.success) return res.status(400).json({ error: { code: 'INVALID_ID', message: 'Invalid retailer id' } });
+      const retailer = await Retailer.findOne({ _id: id.data, ...scope(req), status: 'active' }).select('_id shopName').lean();
+      if (!retailer) return res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Retailer not found' } });
+      const mimeType = String(req.get('content-type') || '').split(';')[0].toLowerCase();
+      if (!voiceMimeTypes.has(mimeType) || !Buffer.isBuffer(req.body) || req.body.length < 1) {
+        return res.status(400).json({ error: { code: 'INVALID_AUDIO', message: 'Upload a supported, non-empty audio recording.' } });
+      }
+      if (req.body.length > 5 * 1024 * 1024) return res.status(413).json({ error: { code: 'AUDIO_TOO_LARGE', message: 'Recording must be 5 MB or smaller.' } });
+      const memo = await RetailerVoiceMemo.create({
+        businessId: req.auth.businessId, retailerId: retailer._id, createdBy: req.auth.sub,
+        mimeType, audio: req.body, sizeBytes: req.body.length
+      });
+      await recordAudit({ ...scope(req), actorId: req.auth.sub, action: 'create', entityType: 'RetailerVoiceMemo', entityId: memo._id, summary: `Saved voice recording for ${retailer.shopName}` });
+      res.status(201).json({ data: { _id: memo._id, mimeType: memo.mimeType, sizeBytes: memo.sizeBytes, createdAt: memo.createdAt } });
+    } catch (error) { next(error); }
+  }
+);
+
+businessRouter.get('/retailers/:id/voice-memos/:memoId', async (req, res, next) => {
+  try {
+    const retailerId = idSchema.safeParse(req.params.id);
+    const memoId = idSchema.safeParse(req.params.memoId);
+    if (!retailerId.success || !memoId.success) return res.status(400).json({ error: { code: 'INVALID_ID', message: 'Invalid recording id' } });
+    const memo = await RetailerVoiceMemo.findOne({ _id: memoId.data, retailerId: retailerId.data, ...scope(req) }).lean();
+    if (!memo) return res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Recording not found' } });
+    res.json({ data: { mimeType: memo.mimeType, audioBase64: memo.audio.toString('base64') } });
+  } catch (error) { next(error); }
+});
 
 businessRouter.get('/supplier-quotations', async (req, res, next) => {
   try {
