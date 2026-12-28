@@ -107,6 +107,18 @@ export default function CloudOperations() {
   }
 
 
+
+  async function updateRecordingConsent(checked) {
+    setBusy(true); setError('');
+    try {
+      const result = await apiRequest(`/retailers/${selectedRetailer._id}`, { method: 'PATCH', body: JSON.stringify({ voiceRecordingConsent: checked }) });
+      setSelectedRetailer(result.data);
+      setNotice(checked ? 'Recording permission confirmation saved.' : 'Recording permission disabled.');
+      await load();
+    } catch (err) { setError(err.message); }
+    finally { setBusy(false); }
+  }
+
   async function saveRetailerResearch(event) {
     event.preventDefault(); setBusy(true); setError(''); setNotice('');
     const payload = { ...retailerEditForm };
@@ -177,7 +189,8 @@ export default function CloudOperations() {
         </form> : <div className="retailer-detail-grid">
           {modules.retailers.fields.map(([key, label]) => <article key={key}><small>{label}</small><p>{selectedRetailer[key] ? (['visitDate','nextFollowUpDate'].includes(key) ? new Date(selectedRetailer[key]).toLocaleDateString() : selectedRetailer[key]) : 'Not recorded'}</p></article>)}
         </div>}
-        <VoiceRecorder retailerId={selectedRetailer._id}/>
+        <label className="recording-consent"><input type="checkbox" checked={!!selectedRetailer.voiceRecordingConsent} onChange={e => updateRecordingConsent(e.target.checked)} disabled={busy}/><span><b>Recording permission confirmed</b><small>I have informed the people who may be recorded and have their permission. Keep this off unless permission has been given.</small></span></label>
+        <VoiceRecorder retailerId={selectedRetailer._id} consentGranted={!!selectedRetailer.voiceRecordingConsent}/>
         <p className="cloud-note">Research notes and recordings belong to this shop profile. Demand and competitor observations remain unverified unless you record supporting evidence.</p>
       </div> : <form className="cloud-form" onSubmit={submitRecord}><h2>Add record</h2><p>Save one complete shop profile. You can open it later to review and update every research field.</p>
         {current.fields.map(([key, label, type, required, options]) => <label key={key}>{label}{type === 'textarea' ? <VoiceField multiline rows={3} value={form[key] ?? ''} onChange={e => setForm({ ...form, [key]: e.target.value })}/> : type === 'select' ? <select value={form[key] ?? ''} onChange={e => setForm({ ...form, [key]: e.target.value })}>{options.map(option => <option key={option} value={option}>{option}</option>)}</select> : <VoiceField required={!!required} type={type} min={type === 'number' ? '0' : undefined} value={form[key] ?? ''} onChange={e => setForm({ ...form, [key]: e.target.value })}/>}</label>)}
