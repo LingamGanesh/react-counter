@@ -38,3 +38,25 @@ Status definitions: planned, in_development, implemented, tested, blocked.
 | Cloud sync and external portals | Platform | planned | Auth, tenant isolation, hosting | Not started |
 
 No feature is labelled tested until the relevant automated tests pass.
+
+
+## Phase 4 finance roadmap (incremental delivery)
+
+| Capability | Status | Scope / boundary |
+|---|---|---|
+| Finance dashboard and manual cashbook | implemented | Live cashbook totals and entry register; manual entries only, not reconciled bank balances |
+| Retailer invoices | planned | Immutable invoice generated from fulfilled sales orders; tax treatment must be explicitly entered |
+| Customer collections | planned | Partial/full receipts allocated to invoices with duplicate-allocation protection |
+| Supplier bills | planned | Supplier bill capture linked to received purchase-order quantities; no inferred tax |
+| Supplier payments | planned | Payment allocation against supplier bills and outstanding payable balances |
+| Operating expenses | planned | Categorised expense records with source evidence and cash/bank account reference |
+| Cash and bank accounts | planned | Account register and user-entered opening/statement balances; no bank sync assumed |
+| Profit & Loss, working capital and cashflow reports | planned | Derived only from posted invoices, bills, collections, payments and explicit cost assumptions |
+
+## Voice input
+
+| Feature | Module | Status | Boundary |
+|---|---|---|---|
+| Browser voice-to-text input | Local forms and cloud operations | implemented | Microphone is started by the user; transcript is inserted into editable fields and must be reviewed before saving. Requires browser speech-recognition support and microphone permission. Raw audio is not stored or uploaded by FounderOS. |
+
+The remaining Phase 4 finance capabilities are deliberately not marked implemented until their data models, immutable posting rules, API permissions, audit trail, tests and UI are delivered.
