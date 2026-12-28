@@ -37,7 +37,8 @@ const retailerSchema = z.object({
   competitorNotes: z.string().max(3000).optional(),
   creditTermsObserved: z.string().max(1000).optional(),
   nextFollowUpDate: z.coerce.date().nullable().optional(),
-  researchNotes: z.string().max(5000).optional()
+  researchNotes: z.string().max(5000).optional(),
+  voiceRecordingConsent: z.boolean().optional()
 }).strict();
 const supplierSchema = z.object({
   name: z.string().trim().min(2).max(160),
@@ -178,6 +179,7 @@ businessRouter.post('/retailers/:id/voice-memos',
         return res.status(400).json({ error: { code: 'INVALID_AUDIO', message: 'Upload a supported, non-empty audio recording.' } });
       }
       if (req.body.length > 5 * 1024 * 1024) return res.status(413).json({ error: { code: 'AUDIO_TOO_LARGE', message: 'Recording must be 5 MB or smaller.' } });
+      if (!retailer.voiceRecordingConsent) return res.status(403).json({ error: { code: 'RECORDING_CONSENT_REQUIRED', message: 'Confirm that the people being recorded have been informed and have given permission before saving audio.' } });
       const memo = await RetailerVoiceMemo.create({
         businessId: req.auth.businessId, retailerId: retailer._id, createdBy: req.auth.sub,
         mimeType, audio: req.body, sizeBytes: req.body.length
