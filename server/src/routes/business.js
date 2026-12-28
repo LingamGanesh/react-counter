@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { z } from 'zod';
-import { requireAuth } from '../middleware/auth.js';
+import { requireAuth, requireRole } from '../middleware/auth.js';
+import { requireWorkspace } from '../middleware/workspace.js';
 import { Retailer } from '../models/Retailer.js';
 import { Supplier } from '../models/Supplier.js';
 import { Product } from '../models/Product.js';
@@ -9,7 +10,7 @@ import { recordAudit } from '../services/audit.js';
 import { calculateOffer } from '../services/offerCalculator.js';
 
 export const businessRouter = Router();
-businessRouter.use(requireAuth);
+businessRouter.use(requireAuth, requireWorkspace);
 
 const idSchema = z.string().regex(/^[a-f\d]{24}$/i, 'Invalid record id');
 const retailerSchema = z.object({
@@ -98,7 +99,8 @@ function mountCrud(path, Model, schema, label, searchableFields) {
     } catch (error) { next(error); }
   });
 
-  businessRouter.post(path, async (req, res, next) => {
+  const writeRoles = label === 'Retailer' ? ['owner', 'admin', 'manager', 'sales'] : ['owner', 'admin', 'manager'];
+  businessRouter.post(path, requireRole(...writeRoles), async (req, res, next) => {
     try {
       const parsed = schema.safeParse(req.body);
       if (!parsed.success) return res.status(400).json({ error: { code: 'VALIDATION_ERROR', details: parsed.error.flatten() } });
@@ -108,7 +110,7 @@ function mountCrud(path, Model, schema, label, searchableFields) {
     } catch (error) { handleError(error, next); }
   });
 
-  businessRouter.patch(`${path}/:id`, async (req, res, next) => {
+  businessRouter.patch(`${path}/:id`, requireRole(...writeRoles), async (req, res, next) => {
     try {
       const id = idSchema.safeParse(req.params.id);
       if (!id.success) return res.status(400).json({ error: { code: 'INVALID_ID', message: 'Invalid record id' } });
@@ -123,7 +125,7 @@ function mountCrud(path, Model, schema, label, searchableFields) {
     } catch (error) { handleError(error, next); }
   });
 
-  businessRouter.delete(`${path}/:id`, async (req, res, next) => {
+  businessRouter.delete(`${path}/:id`, requireRole('owner', 'admin'), async (req, res, next) => {
     try {
       const id = idSchema.safeParse(req.params.id);
       if (!id.success) return res.status(400).json({ error: { code: 'INVALID_ID', message: 'Invalid record id' } });
@@ -149,7 +151,7 @@ businessRouter.get('/supplier-quotations', async (req, res, next) => {
   } catch (error) { next(error); }
 });
 
-businessRouter.post('/supplier-quotations', async (req, res, next) => {
+businessRouter.post('/supplier-quotations', requireRole('owner', 'admin', 'manager'), async (req, res, next) => {
   try {
     const parsed = quotationSchema.safeParse(req.body);
     if (!parsed.success) return res.status(400).json({ error: { code: 'VALIDATION_ERROR', details: parsed.error.flatten() } });
