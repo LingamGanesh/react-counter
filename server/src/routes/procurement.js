@@ -134,8 +134,8 @@ procurementRouter.post('/purchase-orders/:id/receipts', requireRole('owner','adm
       order.status = complete ? 'received' : 'partially_received';
       if (complete) order.receivedAt = receipt.receivedAt;
       await order.save({ session });
+      await recordAudit({ ...scoped(req), actorId:req.auth.sub, action:'receive', entityType:'GoodsReceipt', entityId:receipt._id, summary:`Recorded goods receipt ${receipt.receiptNumber}`, session });
     });
-    await recordAudit({ ...scoped(req), actorId:req.auth.sub, action:'receive', entityType:'GoodsReceipt', entityId:receipt._id, summary:`Recorded goods receipt ${receipt.receiptNumber}` });
     res.status(201).json({ data:receipt, note:'Inventory updated from this receipt. Supplier invoice and payment are not recorded by this action.' });
   } catch(error) {
     if (error?.code === 11000) return res.status(409).json({ error:{ code:'DUPLICATE_RECEIPT', message:'Receipt number already exists in this workspace' } });
