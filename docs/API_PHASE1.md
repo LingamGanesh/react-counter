@@ -152,3 +152,12 @@ The order stores user-entered selling prices and computes line totals/subtotal; 
 Amounts are integer INR paise (₹1 = 100 paise); clients must not send floating-point rupee amounts. The original entry is immutable. Corrections create a single linked reversal entry; the unique index prevents reversing the same original twice. Cashbook entries are tenant-scoped and audited.
 
 This is an operational cashbook, not double-entry accounting. Manual income/expense entries are not invoices, customer receipts, supplier payments, receivables, payables, bank reconciliations, GST records or verified bank balances. Do not treat sales fulfilment or goods receipt as money movement. Invoice and payment allocation workflows remain unimplemented.
+
+
+## Finance dashboard UI
+
+The Cloud Operations screen includes a Finance & Cashbook tab backed by the manual cashbook endpoints. It displays recorded income, expenses, net cashbook movement and recent entries. Amounts are shown in INR while the API stores integer paise. This screen does not represent a complete accounting ledger or bank reconciliation.
+
+## Browser voice input
+
+Text and notes fields in the local-first forms and cloud operations screens provide a user-initiated microphone dictation control where browser speech recognition is supported. The transcript is inserted into the field for review; the user must still save the form. The app does not persist or upload raw microphone audio. Browser microphone permission and a supported browser are required.
