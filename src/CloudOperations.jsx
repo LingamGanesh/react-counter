@@ -1,0 +1,148 @@
+import React, { useCallback, useEffect, useState } from 'react';
+import { apiRequest, authApi, clearCloudSession, getCloudSession, saveCloudSession } from './services/founderosApi.js';
+import './cloud-operations.css';
+
+const modules = {
+  retailers: {
+    title: 'Retailer CRM', endpoint: '/retailers',
+    fields: [
+      ['shopName', 'Shop name', 'text', true], ['ownerName', 'Owner name', 'text'],
+      ['category', 'Shop category', 'select', false, ['kirana', 'grocery', 'supermarket', 'hotel', 'pharmacy', 'other']],
+      ['phone', 'Phone', 'tel'], ['email', 'Email', 'email'], ['mandal', 'Mandal', 'text'], ['village', 'Village', 'text'],
+      ['address', 'Address', 'text'], ['notes', 'Notes', 'textarea']
+    ],
+    columns: [['shopName', 'Shop'], ['ownerName', 'Owner'], ['category', 'Category'], ['phone', 'Phone'], ['village', 'Village']]
+  },
+  suppliers: {
+    title: 'Supplier Management', endpoint: '/suppliers',
+    fields: [
+      ['name', 'Supplier name', 'text', true], ['contactPerson', 'Contact person', 'text'],
+      ['phone', 'Phone', 'tel'], ['email', 'Email', 'email'], ['address', 'Address', 'text'],
+      ['paymentTerms', 'Payment terms (only if confirmed)', 'text'], ['deliveryTerms', 'Delivery terms', 'text'], ['notes', 'Notes', 'textarea']
+    ],
+    columns: [['name', 'Supplier'], ['contactPerson', 'Contact'], ['phone', 'Phone'], ['verificationStatus', 'Verification'], ['paymentTerms', 'Payment terms']]
+  },
+  products: {
+    title: 'Product Catalogue', endpoint: '/products',
+    fields: [
+      ['sku', 'SKU (optional)', 'text'], ['name', 'Product name', 'text', true], ['brand', 'Brand', 'text'],
+      ['category', 'Category', 'text'], ['baseUnit', 'Base unit', 'select', false, ['piece', 'kg', 'g', 'litre', 'ml', 'box', 'pack', 'case']],
+      ['packSpecification', 'Pack specification', 'text'], ['taxRatePercent', 'Tax rate % (only if known)', 'number'],
+      ['taxTreatment', 'Tax treatment', 'select', false, ['unknown', 'inclusive', 'exclusive', 'exempt']], ['notes', 'Notes', 'textarea']
+    ],
+    columns: [['sku', 'SKU'], ['name', 'Product'], ['brand', 'Brand'], ['category', 'Category'], ['baseUnit', 'Unit'], ['taxTreatment', 'Tax basis']]
+  }
+};
+
+function emptyValues(fields) {
+  return Object.fromEntries(fields.map(([key, , type]) => [key, type === 'select' ? (key === 'taxTreatment' ? 'unknown' : key === 'baseUnit' ? 'piece' : key === 'category' ? 'other' : '') : '']));
+}
+
+export default function CloudOperations() {
+  const [session, setSession] = useState(getCloudSession);
+  const [authMode, setAuthMode] = useState('login');
+  const [authForm, setAuthForm] = useState({ name: '', email: '', password: '', businessName: '' });
+  const [tab, setTab] = useState('retailers');
+  const [records, setRecords] = useState([]);
+  const [form, setForm] = useState(emptyValues(modules.retailers.fields));
+  const [query, setQuery] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
+
+  const current = modules[tab];
+  const load = useCallback(async () => {
+    if (!session || !current) return;
+    setBusy(true); setError('');
+    try {
+      const result = await apiRequest(`${current.endpoint}?q=${encodeURIComponent(query)}&limit=100`);
+      setRecords(result.data || []);
+    } catch (err) { setError(err.message); }
+    finally { setBusy(false); }
+  }, [session, current, query]);
+
+  useEffect(() => { load(); }, [load]);
+  useEffect(() => { setForm(emptyValues(modules[tab].fields)); }, [tab]);
+
+  async function submitAuth(event) {
+    event.preventDefault(); setBusy(true); setError('');
+    try {
+      const result = await (authMode === 'login'
+        ? authApi.login({ email: authForm.email, password: authForm.password })
+        : authApi.register(authForm));
+      saveCloudSession(result.data);
+      setSession(getCloudSession());
+      setNotice(authMode === 'login' ? 'Signed in to your business workspace.' : 'Workspace created. Keep your credentials safe.');
+    } catch (err) { setError(err.message); }
+    finally { setBusy(false); }
+  }
+
+  async function submitRecord(event) {
+    event.preventDefault(); setBusy(true); setError(''); setNotice('');
+    const payload = { ...form };
+    if (tab === 'retailers') {
+      payload.consent = { contactAllowed: false, method: 'not_recorded' };
+    }
+    if (tab === 'products') {
+      if (payload.taxRatePercent === '') delete payload.taxRatePercent;
+      else if (payload.taxRatePercent !== undefined) payload.taxRatePercent = Number(payload.taxRatePercent);
+    }
+    Object.keys(payload).forEach((key) => { if (payload[key] === '') delete payload[key]; });
+    try {
+      await apiRequest(current.endpoint, { method: 'POST', body: JSON.stringify(payload) });
+      setForm(emptyValues(current.fields));
+      setNotice(`${current.title} record saved.`);
+      await load();
+    } catch (err) { setError(err.message); }
+    finally { setBusy(false); }
+  }
+
+  async function archiveRecord(id) {
+    if (!window.confirm('Archive this record? It will be hidden from the active list, not permanently deleted.')) return;
+    setBusy(true); setError('');
+    try { await apiRequest(`${current.endpoint}/${id}`, { method: 'DELETE' }); setNotice('Record archived.'); await load(); }
+    catch (err) { setError(err.message); }
+    finally { setBusy(false); }
+  }
+
+  function signOut() {
+    clearCloudSession(); setSession(null); setRecords([]); setNotice('Signed out. Local browser workspace remains unchanged.');
+  }
+
+  if (!session) return <section className="cloud-wrap">
+    <div className="cloud-head"><div><small>FOUNDEROS · CLOUD OPERATIONS</small><h1>Connect your business workspace</h1><p>Sign in to the API-backed workspace. Your existing local-only records are not automatically uploaded.</p></div></div>
+    <form className="cloud-auth" onSubmit={submitAuth}>
+      <div className="cloud-tabs"><button type="button" className={authMode === 'login' ? 'selected' : ''} onClick={() => setAuthMode('login')}>Sign in</button><button type="button" className={authMode === 'register' ? 'selected' : ''} onClick={() => setAuthMode('register')}>Create workspace</button></div>
+      {authMode === 'register' && <>
+        <label>Your name<input required minLength="2" value={authForm.name} onChange={e => setAuthForm({ ...authForm, name: e.target.value })}/></label>
+        <label>Business / workspace name<input required minLength="2" value={authForm.businessName} onChange={e => setAuthForm({ ...authForm, businessName: e.target.value })}/></label>
+      </>}
+      <label>Email<input required type="email" value={authForm.email} onChange={e => setAuthForm({ ...authForm, email: e.target.value })}/></label>
+      <label>Password<input required type="password" minLength={authMode === 'register' ? 12 : 1} value={authForm.password} onChange={e => setAuthForm({ ...authForm, password: e.target.value })}/>{authMode === 'register' && <small>Use at least 12 characters.</small>}</label>
+      {error && <p className="cloud-error">{error}</p>}
+      <button className="cloud-primary" disabled={busy}>{busy ? 'Please wait…' : authMode === 'login' ? 'Sign in' : 'Create workspace'}</button>
+      <p className="cloud-note">Development status: email verification, password reset, MFA and refresh-token rotation are not yet implemented. Use a strong unique password.</p>
+    </form>
+  </section>;
+
+  return <section className="cloud-wrap">
+    <div className="cloud-head"><div><small>FOUNDEROS · BUSINESS OPERATIONS</small><h1>Cloud Operations</h1><p>{session.business?.name} · {session.role} · {session.user?.email}</p></div><button className="cloud-secondary" onClick={signOut}>Sign out</button></div>
+    <div className="cloud-warning"><b>Evidence-first records</b><span>Supplier quotations are saved as unverified. No prices, demand or profit are invented. Existing local browser data remains separate.</span></div>
+    <div className="cloud-tabs">{Object.entries(modules).map(([key, value]) => <button key={key} className={tab === key ? 'selected' : ''} onClick={() => { setTab(key); setQuery(''); setError(''); }}>{value.title}</button>)}</div>
+    <div className="cloud-layout">
+      <div className="cloud-list">
+        <div className="cloud-list-head"><div><h2>{current.title}</h2><p>{records.length} records loaded</p></div><input placeholder="Search records…" value={query} onChange={e => setQuery(e.target.value)}/></div>
+        {error && <p className="cloud-error">{error}</p>}
+        {notice && <p className="cloud-success">{notice}</p>}
+        {busy && <p className="cloud-muted">Loading or saving…</p>}
+        {!busy && records.length === 0 && <div className="cloud-empty"><b>No records found</b><p>Create a record using the form. Do not enter unverified information as fact.</p></div>}
+        {records.length > 0 && <div className="cloud-table-scroll"><table><thead><tr>{current.columns.map(([key, label]) => <th key={key}>{label}</th>)}<th>Action</th></tr></thead><tbody>{records.map(item => <tr key={item._id}>{current.columns.map(([key]) => <td key={key}>{item[key] ?? '—'}</td>)}<td><button className="cloud-archive" onClick={() => archiveRecord(item._id)} disabled={busy}>Archive</button></td></tr>)}</tbody></table></div>}
+      </div>
+      <form className="cloud-form" onSubmit={submitRecord}><h2>Add record</h2><p>Fields marked required must be provided. Unknown values can stay blank.</p>
+        {current.fields.map(([key, label, type, required, options]) => <label key={key}>{label}{type === 'textarea' ? <textarea rows="3" value={form[key] ?? ''} onChange={e => setForm({ ...form, [key]: e.target.value })}/> : type === 'select' ? <select value={form[key] ?? ''} onChange={e => setForm({ ...form, [key]: e.target.value })}>{options.map(option => <option key={option} value={option}>{option}</option>)}</select> : <input required={!!required} type={type} min={type === 'number' ? '0' : undefined} value={form[key] ?? ''} onChange={e => setForm({ ...form, [key]: e.target.value })}/>}</label>)}
+        {tab === 'retailers' && <p className="cloud-note">Contact permission defaults to No. Capture explicit permission before sales/marketing follow-ups.</p>}
+        <button className="cloud-primary" disabled={busy}>{busy ? 'Saving…' : 'Save record'}</button>
+      </form>
+    </div>
+  </section>;
+}
