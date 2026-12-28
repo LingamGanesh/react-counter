@@ -195,4 +195,4 @@ Retailer create/update payloads may also include `visitDate`, `productsObserved`
 - `POST /api/retailers/:id/voice-memos` — upload raw audio bytes with an audio content type (`audio/webm`, `audio/ogg`, `audio/mp4`, or `audio/wav`); maximum 5 MB per recording.
 - `GET /api/retailers/:id/voice-memos/:memoId` — retrieve an authenticated recording as base64 JSON for playback.
 
-All endpoints require an authenticated active workspace. Upload is restricted to owner/admin/manager/sales roles and writes an audit event. The audio is stored in MongoDB in the workspace-scoped `RetailerVoiceMemo` collection. Protect database backups and retention accordingly. Microphone capture requires browser permission and HTTPS or localhost.
+All endpoints require an authenticated active workspace. Upload is restricted to owner/admin/manager/sales roles, requires the retailer's explicit voiceRecordingConsent confirmation, and writes an audit event. The audio is stored in MongoDB in the workspace-scoped `RetailerVoiceMemo` collection. Protect database backups and retention accordingly. Microphone capture requires browser permission and HTTPS or localhost.
