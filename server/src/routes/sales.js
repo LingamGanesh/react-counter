@@ -51,11 +51,17 @@ salesRouter.post('/sales-orders', requireRole('owner','admin','manager','sales')
     const products=await Product.find({_id:{$in:productIds},...scope(req),status:'active'}).select('_id name sku baseUnit').lean();
     if(products.length!==productIds.length) return res.status(400).json({error:{code:'INVALID_PRODUCT',message:'Every order product must be active in this workspace'}});
     const byId=new Map(products.map(product=>[String(product._id),product]));
+    for (const line of parsed.data.lines) {
+      const product=byId.get(line.productId);
+      if (line.unit !== product.baseUnit) return res.status(400).json({error:{code:'UNIT_MISMATCH',message:`Order unit for ${product.name} must match its catalogue base unit (${product.baseUnit})`}});
+      if (!Number.isFinite(line.quantity * line.unitPrice)) return res.status(400).json({error:{code:'INVALID_LINE_TOTAL',message:'Order line total exceeds supported numeric range'}});
+    }
     const lines=parsed.data.lines.map(line=>{
       const product=byId.get(line.productId);
       return {...line,productName:product.name,sku:product.sku||'',lineTotal:line.quantity*line.unitPrice};
     });
     const subtotal=lines.reduce((sum,line)=>sum+line.lineTotal,0);
+    if (!Number.isFinite(subtotal)) return res.status(400).json({error:{code:'INVALID_SUBTOTAL',message:'Order subtotal exceeds supported numeric range'}});
     const order=await SalesOrder.create({...parsed.data,lines,subtotal,...scope(req),createdBy:req.auth.sub,status:'draft'});
     await recordAudit({...scope(req),actorId:req.auth.sub,action:'create',entityType:'SalesOrder',entityId:order._id,summary:`Created draft sales order ${order.orderNumber}`});
     res.status(201).json({data:order,note:'Draft order created. Stock is not reserved until approval.'});
