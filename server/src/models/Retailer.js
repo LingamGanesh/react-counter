@@ -26,6 +26,7 @@ const retailerSchema = new mongoose.Schema({
   creditTermsObserved: { type: String, maxlength: 1000, default: '' },
   nextFollowUpDate: { type: Date, default: null },
   researchNotes: { type: String, maxlength: 5000, default: '' },
+  voiceRecordingConsent: { type: Boolean, default: false },
   createdBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true }
 }, { timestamps: true });
 retailerSchema.index({ businessId: 1, shopName: 1 });
