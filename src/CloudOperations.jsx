@@ -2,6 +2,8 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { apiRequest, authApi, clearCloudSession, getCloudSession, saveCloudSession } from './services/founderosApi.js';
 import './cloud-operations.css';
 import CloudSalesOrders from './CloudSalesOrders.jsx';
+import CloudFinance from './CloudFinance.jsx';
+import VoiceField from './VoiceField.jsx';
 
 const modules = {
   retailers: {
@@ -115,8 +117,8 @@ export default function CloudOperations() {
     <form className="cloud-auth" onSubmit={submitAuth}>
       <div className="cloud-tabs"><button type="button" className={authMode === 'login' ? 'selected' : ''} onClick={() => setAuthMode('login')}>Sign in</button><button type="button" className={authMode === 'register' ? 'selected' : ''} onClick={() => setAuthMode('register')}>Create workspace</button></div>
       {authMode === 'register' && <>
-        <label>Your name<input required minLength="2" value={authForm.name} onChange={e => setAuthForm({ ...authForm, name: e.target.value })}/></label>
-        <label>Business / workspace name<input required minLength="2" value={authForm.businessName} onChange={e => setAuthForm({ ...authForm, businessName: e.target.value })}/></label>
+        <label>Your name<VoiceField required minLength="2" value={authForm.name} onChange={e => setAuthForm({ ...authForm, name: e.target.value })}/></label>
+        <label>Business / workspace name<VoiceField required minLength="2" value={authForm.businessName} onChange={e => setAuthForm({ ...authForm, businessName: e.target.value })}/></label>
       </>}
       <label>Email<input required type="email" value={authForm.email} onChange={e => setAuthForm({ ...authForm, email: e.target.value })}/></label>
       <label>Password<input required type="password" minLength={authMode === 'register' ? 12 : 1} value={authForm.password} onChange={e => setAuthForm({ ...authForm, password: e.target.value })}/>{authMode === 'register' && <small>Use at least 12 characters.</small>}</label>
@@ -129,8 +131,8 @@ export default function CloudOperations() {
   return <section className="cloud-wrap">
     <div className="cloud-head"><div><small>FOUNDEROS · BUSINESS OPERATIONS</small><h1>Cloud Operations</h1><p>{session.business?.name} · {session.role} · {session.user?.email}</p></div><button className="cloud-secondary" onClick={signOut}>Sign out</button></div>
     <div className="cloud-warning"><b>Evidence-first records</b><span>Supplier quotations are saved as unverified. No prices, demand or profit are invented. Existing local browser data remains separate.</span></div>
-    <div className="cloud-tabs">{Object.entries(modules).map(([key, value]) => <button key={key} className={tab === key ? 'selected' : ''} onClick={() => { setTab(key); setQuery(''); setError(''); }}>{value.title}</button>)}<button className={tab === 'sales' ? 'selected' : ''} onClick={() => { setTab('sales'); setError(''); }}>Retailer Sales Orders</button></div>
-    {tab === 'sales' ? <CloudSalesOrders /> : <div className="cloud-layout">
+    <div className="cloud-tabs">{Object.entries(modules).map(([key, value]) => <button key={key} className={tab === key ? 'selected' : ''} onClick={() => { setTab(key); setQuery(''); setError(''); }}>{value.title}</button>)}<button className={tab === 'sales' ? 'selected' : ''} onClick={() => { setTab('sales'); setError(''); }}>Retailer Sales Orders</button><button className={tab === 'finance' ? 'selected' : ''} onClick={() => { setTab('finance'); setError(''); }}>Finance & Cashbook</button></div>
+    {tab === 'sales' ? <CloudSalesOrders /> : tab === 'finance' ? <CloudFinance /> : <div className="cloud-layout">
       <div className="cloud-list">
         <div className="cloud-list-head"><div><h2>{current.title}</h2><p>{records.length} records loaded</p></div><input placeholder="Search records…" value={query} onChange={e => setQuery(e.target.value)}/></div>
         {error && <p className="cloud-error">{error}</p>}
@@ -140,7 +142,7 @@ export default function CloudOperations() {
         {records.length > 0 && <div className="cloud-table-scroll"><table><thead><tr>{current.columns.map(([key, label]) => <th key={key}>{label}</th>)}<th>Action</th></tr></thead><tbody>{records.map(item => <tr key={item._id}>{current.columns.map(([key]) => <td key={key}>{item[key] ?? '—'}</td>)}<td><button className="cloud-archive" onClick={() => archiveRecord(item._id)} disabled={busy}>Archive</button></td></tr>)}</tbody></table></div>}
       </div>
       <form className="cloud-form" onSubmit={submitRecord}><h2>Add record</h2><p>Fields marked required must be provided. Unknown values can stay blank.</p>
-        {current.fields.map(([key, label, type, required, options]) => <label key={key}>{label}{type === 'textarea' ? <textarea rows="3" value={form[key] ?? ''} onChange={e => setForm({ ...form, [key]: e.target.value })}/> : type === 'select' ? <select value={form[key] ?? ''} onChange={e => setForm({ ...form, [key]: e.target.value })}>{options.map(option => <option key={option} value={option}>{option}</option>)}</select> : <input required={!!required} type={type} min={type === 'number' ? '0' : undefined} value={form[key] ?? ''} onChange={e => setForm({ ...form, [key]: e.target.value })}/>}</label>)}
+        {current.fields.map(([key, label, type, required, options]) => <label key={key}>{label}{type === 'textarea' ? <VoiceField multiline rows={3} value={form[key] ?? ''} onChange={e => setForm({ ...form, [key]: e.target.value })}/> : type === 'select' ? <select value={form[key] ?? ''} onChange={e => setForm({ ...form, [key]: e.target.value })}>{options.map(option => <option key={option} value={option}>{option}</option>)}</select> : <VoiceField required={!!required} type={type} min={type === 'number' ? '0' : undefined} value={form[key] ?? ''} onChange={e => setForm({ ...form, [key]: e.target.value })}/>}</label>)}
         {tab === 'retailers' && <p className="cloud-note">Contact permission defaults to No. Capture explicit permission before sales/marketing follow-ups.</p>}
         <button className="cloud-primary" disabled={busy}>{busy ? 'Saving…' : 'Save record'}</button>
       </form>
