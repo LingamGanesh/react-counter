@@ -10,7 +10,7 @@ import { GoodsReceipt } from '../models/GoodsReceipt.js';
 import { recordAudit } from '../services/audit.js';
 
 export const procurementRouter = Router();
-const objectId = z.string().regex(/^[a-f\\d]{24}$/i);
+const objectId = z.string().regex(/^[a-f0-9]{24}$/i);
 const poSchema = z.object({
   poNumber: z.string().trim().min(2).max(40),
   supplierId: objectId,
