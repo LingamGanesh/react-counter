@@ -7,6 +7,7 @@ import { env } from './config/env.js';
 import { authRouter } from './routes/auth.js';
 import { businessRouter } from './routes/business.js';
 import { procurementRouter } from './routes/procurement.js';
+import { salesRouter } from './routes/sales.js';
 import { notFound, errorHandler } from './middleware/errors.js';
 
 export const app = express();
@@ -27,5 +28,6 @@ app.get('/api/ready', (req, res) => {
 app.use('/api/auth', authRouter);
 app.use('/api', businessRouter);
 app.use('/api', procurementRouter);
+app.use('/api', salesRouter);
 app.use(notFound);
 app.use(errorHandler);
