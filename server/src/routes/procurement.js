@@ -85,12 +85,10 @@ procurementRouter.post('/purchase-orders/:id/place', requireRole('owner','admin'
 procurementRouter.get('/inventory', async (req,res,next) => {
   try {
     const filter = { ...scoped(req) };
-    if (typeof req.query.q === 'string' && req.query.q.trim()) {
-      const products = await Product.find({ ...scoped(req), status:'active', name:{ $regex:req.query.q.trim().slice(0,80).replace(/[.*+?^${}()|[\\]\\\\]/g,'\\\\$&'), $options:'i' } }).select('_id').limit(100).lean();
-      filter.productId = { $in:products.map(item=>item._id) };
-    }
     const data = await InventoryItem.find(filter).populate('productId','name sku baseUnit category').sort({ updatedAt:-1 }).limit(500).lean();
-    res.json({ data });
+    const query = typeof req.query.q === 'string' ? req.query.q.trim().toLocaleLowerCase() : '';
+    const filtered = query ? data.filter(item => String(item.productId?.name || '').toLocaleLowerCase().includes(query) || String(item.productId?.sku || '').toLocaleLowerCase().includes(query)) : data;
+    return res.json({ data: filtered });
   } catch(error) { next(error); }
 });
 
