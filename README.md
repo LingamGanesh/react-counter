@@ -50,3 +50,40 @@ Registration requires name, email, a password of at least 12 characters, and bus
 See [the audited implementation roadmap](docs/FOUNDEROS_IMPLEMENTATION_ROADMAP.md) for dependencies, data contracts, phased delivery and release acceptance gates.
 
 A feature is only labelled tested after its relevant automated checks pass. This repository is under active development; do not treat the Phase 1 foundation as a production-ready ERP.
+
+
+## Cloud Operations UI
+
+The sidebar now includes **Cloud Operations**:
+- Sign in or create a business workspace against the backend.
+- Create and search retailer, supplier and product records.
+- Archive records (soft delete).
+- Keep the access token in tab-scoped session storage.
+- The existing local-first FounderOS data is not automatically uploaded or merged.
+
+For local development, create a root `.env` from `.env.example` and set:
+
+```env
+VITE_API_BASE_URL=http://localhost:5000/api
+```
+
+Run MongoDB and the API in one terminal:
+
+```powershell
+cd server
+npm install
+Copy-Item .env.example .env
+# Edit server/.env and configure MONGODB_URI and JWT_ACCESS_SECRET
+npm run dev
+```
+
+Run the frontend in a second terminal from the repository root:
+
+```powershell
+npm install
+npm run dev
+```
+
+The cloud UI currently covers authentication, retailer CRUD, supplier CRUD and product CRUD. Supplier quotation entry and the offer calculator API exist on the backend but are not yet exposed in the UI. Do not treat this development authentication flow as production-ready until email verification, recovery, refresh-session rotation, MFA and security testing are completed.
+
+See [Phase 1 API documentation](docs/API_PHASE1.md) and [Feature Registry](docs/FEATURE_REGISTRY.md).
