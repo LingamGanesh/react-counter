@@ -185,3 +185,14 @@ Tax treatment is mandatory and must be one of `not_assessed`, `no_tax`, or `manu
 An invoice can be issued only for a fulfilled sales order in the active workspace. A unique workspace/order index prevents a second invoice for the same order; invoice numbers are unique per workspace. The invoice captures a retailer and sales-line snapshot so later CRM/product edits do not rewrite the issued document. Monetary values are stored as integer INR paise. Invoice creation and its audit event are transactional and therefore require MongoDB replica-set transactions.
 
 Invoices are immutable after issue in this increment. There is no void/credit-note workflow, customer collection/payment allocation, outstanding balance, PDF/e-invoice generation or GST filing integration yet. Issuing an invoice does not mean the retailer has paid.
+
+
+## Retailer research and voice recordings
+
+Retailer create/update payloads may also include `visitDate`, `productsObserved`, `observedPrices`, `estimatedDemand`, `competitorNotes`, `creditTermsObserved`, `nextFollowUpDate`, and `researchNotes`. Dates are ISO-compatible date values or null. These fields store observations as entered; demand and competitor claims are not independently verified.
+
+- `GET /api/retailers/:id/voice-memos` — list recording metadata for an active retailer in the authenticated workspace.
+- `POST /api/retailers/:id/voice-memos` — upload raw audio bytes with an audio content type (`audio/webm`, `audio/ogg`, `audio/mp4`, or `audio/wav`); maximum 5 MB per recording.
+- `GET /api/retailers/:id/voice-memos/:memoId` — retrieve an authenticated recording as base64 JSON for playback.
+
+All endpoints require an authenticated active workspace. Upload is restricted to owner/admin/manager/sales roles and writes an audit event. The audio is stored in MongoDB in the workspace-scoped `RetailerVoiceMemo` collection. Protect database backups and retention accordingly. Microphone capture requires browser permission and HTTPS or localhost.
