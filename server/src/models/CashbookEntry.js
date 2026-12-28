@@ -15,7 +15,7 @@ const cashbookEntrySchema = new mongoose.Schema({
 }, { timestamps: true });
 
 cashbookEntrySchema.index({ businessId: 1, occurredAt: -1 });
-cashbookEntrySchema.index({ businessId: 1, reversalOf: 1 }, { unique: true, sparse: true });
+cashbookEntrySchema.index({ businessId: 1, reversalOf: 1 }, { unique: true, partialFilterExpression: { reversalOf: { $type: 'objectId' } } });
 cashbookEntrySchema.pre('save', function preventMutation(next) {
   if (!this.isNew) return next(new Error('Cashbook entries are immutable; create a reversal instead.'));
   next();
