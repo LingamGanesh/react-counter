@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import rateLimit from 'express-rate-limit';
 import jwt from 'jsonwebtoken';
 import { z } from 'zod';
 import { env } from '../config/env.js';
@@ -7,6 +8,7 @@ import { Business } from '../models/Business.js';
 import { Membership } from '../models/Membership.js';
 
 export const authRouter = Router();
+authRouter.use(rateLimit({ windowMs: 15 * 60 * 1000, limit: 10, standardHeaders: 'draft-7', legacyHeaders: false, message: { error: { code: 'AUTH_RATE_LIMIT', message: 'Too many authentication attempts. Try again later.' } } }));
 
 const registerSchema = z.object({
   name: z.string().trim().min(2).max(120),
