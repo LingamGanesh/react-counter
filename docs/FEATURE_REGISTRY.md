@@ -20,8 +20,8 @@ Status definitions: planned, in_development, implemented, tested, blocked.
 | Supplier quotation capture | Procurement | implemented | Supplier, Product, evidence metadata | Integration test pending |
 | Offer calculation preview API | Pricing | implemented | User-entered cost assumptions | Unit tests added; CI pending |
 | Offer persistence/approval workflow | Pricing | planned | Offer model, roles, audit | Not started |
-| Frontend authentication/API connection | Client integration | planned | API client, auth UX | Not started |
-| Retailer/Supplier/Product frontend screens | Client integration | planned | API client, forms | Not started |
+| Frontend authentication/API connection | Client integration | implemented | API client, auth UX | Frontend build pending |
+| Retailer/Supplier/Product frontend screens | Client integration | implemented | API client, forms | Frontend build pending |
 | Pre-orders and order management | Sales | planned | Retailer, Offer, Product | Not started |
 | Purchase orders and goods receipt | Procurement | planned | Supplier, quotation, orders | Not started |
 | Inventory and warehouse | Inventory | planned | Product, purchase orders | Not started |
