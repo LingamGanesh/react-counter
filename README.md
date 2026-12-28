@@ -1,44 +1,27 @@
-# React Counter App
+# FounderOS — Business War Room
 
-A simple and interactive Counter Application built using React Class Components. This project demonstrates state management, event handling, UI design, and component structure in React.
+A React + Vite workspace for evidence-led business exploration before investing.
 
-## Features
-- Increment & decrement counter
-- Class-based component structure
-- Modern UI styling
-- Responsive layout
-- Easy-to-understand code
+## Modules
+- Dashboard and validation journey
+- Business Idea Vault
+- Master Business Plan
+- Market Research Log
+- Financial Planner with simplified contribution, net estimate and break-even calculation
+- Plan vs Reality evidence tracker
+- Rules-based Business Analyst checklist
+- Risk Register
+- Decision History
+- Daily Research Journal
+- Beginner Learning Academy
 
-## Technologies Used
-- React JS
-- JavaScript (ES6+)
-- CSS3
-- Vite / Create React App
+## Run locally
+```bash
+npm install
+npm run dev
+```
 
-## Project Structure
-src/
-  component/
-    Counter/
-      Counter.jsx
-      index.css
-  App.jsx
-  index.js
+Create a production build with `npm run build`.
 
-## How to Run
-1. Install dependencies:
-   npm install
-
-2. Start the development server:
-   npm start
-   (or `npm run dev` if using Vite)
-
-## Purpose
-This project helps understand:
-- Class components
-- setState usage
-- Handling button click events
-- Building reusable components
-- UI layout practice
-
-## License
-This project is free to use for learning and practice.
+## Data and limitations
+Records are stored in browser localStorage. Export a JSON backup regularly. Supplier prices, demand and margins are not pre-verified. The analyst is a transparent checklist, not a connected generative AI model. Financial calculations are simplified and exclude taxes, interest, depreciation, returns, bad debts and unentered costs. Cloud database, authentication, multi-device sync, AI provider integration and market-data feeds are not configured yet.
