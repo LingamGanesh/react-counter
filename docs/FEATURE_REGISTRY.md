@@ -30,7 +30,9 @@ Status definitions: planned, in_development, implemented, tested, blocked.
 | Goods receipt and stock posting API | Inventory | implemented | Purchase order, MongoDB transactions | Replica-set integration test pending |
 | Inventory on-hand and weighted-average cost | Inventory | implemented | Goods receipt, Product | Integration test pending |
 | Inventory and warehouse | Inventory | planned | Product, purchase orders | Not started |
-| Receivables/payables and cashbook | Finance | planned | Orders, purchases, payment records | Not started |
+| Receivables/payables and invoice payment allocation | Finance | planned | Orders, purchases, invoice and payment models | Not started |
+| Manual cashbook entries and summary | Finance | implemented | Workspace, immutable paise ledger | Unit tests added; API integration pending |
+| Cashbook reversal entries | Finance | implemented | Cashbook immutable history, unique reversal index | Unit tests added; replica-set/API integration pending |
 | Logistics and delivery proof | Logistics | planned | Orders, vehicles, routes | Not started |
 | Real AI Business Mentor | AI | planned | Authorized data retrieval, evidence | Not started |
 | Cloud sync and external portals | Platform | planned | Auth, tenant isolation, hosting | Not started |
