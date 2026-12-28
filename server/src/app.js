@@ -5,6 +5,7 @@ import rateLimit from 'express-rate-limit';
 import mongoose from 'mongoose';
 import { env } from './config/env.js';
 import { authRouter } from './routes/auth.js';
+import { businessRouter } from './routes/business.js';
 import { notFound, errorHandler } from './middleware/errors.js';
 
 export const app = express();
@@ -23,5 +24,6 @@ app.get('/api/ready', (req, res) => {
 });
 
 app.use('/api/auth', authRouter);
+app.use('/api', businessRouter);
 app.use(notFound);
 app.use(errorHandler);
