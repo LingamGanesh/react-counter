@@ -3,7 +3,7 @@ import { apiRequest } from './services/founderosApi.js';
 
 const formatDate = value => value ? new Date(value).toLocaleString() : 'Date not recorded';
 
-export default function VoiceRecorder({ retailerId }) {
+export default function VoiceRecorder({ retailerId, consentGranted = false }) {
   const [recording, setRecording] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
@@ -32,6 +32,7 @@ export default function VoiceRecorder({ retailerId }) {
 
   async function startRecording() {
     setError(''); setNotice('');
+    if (!consentGranted) { setError('Confirm permission from the people being recorded in this shop profile before recording.'); return; }
     if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
       setError('Audio recording is not supported here. Use the latest Chrome or Edge over HTTPS or localhost.');
       return;
@@ -94,7 +95,7 @@ export default function VoiceRecorder({ retailerId }) {
   return <section className="voice-recorder">
     <div className="voice-recorder-head"><div><h3>Shop voice recordings</h3><p>Record the conversation or your field observations. Audio is saved with this shop.</p></div>
       {!recording
-        ? <button type="button" className="voice-record-button" disabled={saving} onClick={startRecording}>● Record audio</button>
+        ? <button type="button" className="voice-record-button" disabled={saving || !consentGranted} onClick={startRecording}>● Record audio</button>
         : <button type="button" className="voice-record-button stop" onClick={stopRecording}>■ Stop & Save</button>}
     </div>
     {saving && <p className="cloud-muted">Uploading recording…</p>}
