@@ -18,6 +18,14 @@ const retailerSchema = new mongoose.Schema({
   segment: { type: String, enum: ['new', 'active', 'high_potential', 'inactive'], default: 'new' },
   status: { type: String, enum: ['active', 'archived'], default: 'active', index: true },
   notes: { type: String, maxlength: 2000, default: '' },
+  visitDate: { type: Date, default: null },
+  productsObserved: { type: String, maxlength: 3000, default: '' },
+  observedPrices: { type: String, maxlength: 3000, default: '' },
+  estimatedDemand: { type: String, maxlength: 2000, default: '' },
+  competitorNotes: { type: String, maxlength: 3000, default: '' },
+  creditTermsObserved: { type: String, maxlength: 1000, default: '' },
+  nextFollowUpDate: { type: Date, default: null },
+  researchNotes: { type: String, maxlength: 5000, default: '' },
   createdBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true }
 }, { timestamps: true });
 retailerSchema.index({ businessId: 1, shopName: 1 });
