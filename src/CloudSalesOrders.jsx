@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { apiRequest } from './services/founderosApi.js';
+import VoiceField from './VoiceField.jsx';
 
 export default function CloudSalesOrders() {
   const [orders,setOrders]=useState([]);
@@ -64,13 +65,13 @@ export default function CloudSalesOrders() {
     <div className="cloud-layout">
       <form className="cloud-form" onSubmit={createOrder}>
         <h2>Create retailer order</h2>
-        <label>Order number<input required minLength="2" maxLength="40" value={form.orderNumber} onChange={e=>setForm({...form,orderNumber:e.target.value})} placeholder="SO-2026-0001"/></label>
+        <label>Order number<VoiceField required minLength="2" maxLength="40" value={form.orderNumber} onChange={e=>setForm({...form,orderNumber:e.target.value})} placeholder="SO-2026-0001"/></label>
         <label>Retailer<select required value={form.retailerId} onChange={e=>setForm({...form,retailerId:e.target.value})}><option value="">Select retailer</option>{retailers.map(r=><option key={r._id} value={r._id}>{r.shopName}{r.mandal?' · '+r.mandal:''}</option>)}</select></label>
         <label>Product<select required value={form.productId} onChange={e=>setForm({...form,productId:e.target.value})}><option value="">Select product</option>{products.map(p=><option key={p._id} value={p._id}>{p.name+' · '+p.baseUnit}</option>)}</select></label>
         {selectedProduct&&<small>Inventory unit: {selectedProduct.baseUnit}. Order quantity must use this unit.</small>}
         <label>Quantity<input required type="number" min="0.000001" step="any" value={form.quantity} onChange={e=>setForm({...form,quantity:e.target.value})}/></label>
         <label>Selling price per {selectedProduct?.baseUnit||'unit'} (INR)<input required type="number" min="0" step="0.01" value={form.unitPrice} onChange={e=>setForm({...form,unitPrice:e.target.value})}/></label>
-        <label>Notes<textarea rows="3" maxLength="2000" value={form.notes} onChange={e=>setForm({...form,notes:e.target.value})}/></label>
+        <label>Notes<VoiceField multiline rows={3} maxLength="2000" value={form.notes} onChange={e=>setForm({...form,notes:e.target.value})}/></label>
         <button className="cloud-primary" disabled={busy||!retailers.length||!products.length}>{busy?'Please wait…':'Create & submit for approval'}</button>
         {(!retailers.length||!products.length)&&<p className="cloud-note">Add at least one active retailer and product before creating an order.</p>}
       </form>
