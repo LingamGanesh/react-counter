@@ -1,13 +1,13 @@
 import { Router } from 'express';
 import { z } from 'zod';
-import { requireRole } from '../middleware/auth.js';
+import { requireAuth, requireRole } from '../middleware/auth.js';
 import { requireWorkspace } from '../middleware/workspace.js';
 import { CashbookEntry } from '../models/CashbookEntry.js';
 import { recordAudit } from '../services/audit.js';
 import { buildReversal, summarizeCashbook } from '../services/cashbook.js';
 
 export const financeRouter = Router();
-financeRouter.use(requireWorkspace);
+financeRouter.use(requireAuth, requireWorkspace);
 
 const id = z.string().regex(/^[a-f0-9]{24}$/i);
 const createSchema = z.object({
