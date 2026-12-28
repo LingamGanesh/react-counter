@@ -8,6 +8,7 @@ import { authRouter } from './routes/auth.js';
 import { businessRouter } from './routes/business.js';
 import { procurementRouter } from './routes/procurement.js';
 import { salesRouter } from './routes/sales.js';
+import { financeRouter } from './routes/finance.js';
 import { notFound, errorHandler } from './middleware/errors.js';
 
 export const app = express();
@@ -29,5 +30,6 @@ app.use('/api/auth', authRouter);
 app.use('/api', businessRouter);
 app.use('/api', procurementRouter);
 app.use('/api', salesRouter);
+app.use('/api', financeRouter);
 app.use(notFound);
 app.use(errorHandler);
