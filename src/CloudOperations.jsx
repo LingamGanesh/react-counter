@@ -3,6 +3,7 @@ import { apiRequest, authApi, clearCloudSession, getCloudSession, saveCloudSessi
 import './cloud-operations.css';
 import CloudSalesOrders from './CloudSalesOrders.jsx';
 import CloudFinance from './CloudFinance.jsx';
+import CloudInvoices from './CloudInvoices.jsx';
 import VoiceField from './VoiceField.jsx';
 
 const modules = {
@@ -131,8 +132,8 @@ export default function CloudOperations() {
   return <section className="cloud-wrap">
     <div className="cloud-head"><div><small>FOUNDEROS · BUSINESS OPERATIONS</small><h1>Cloud Operations</h1><p>{session.business?.name} · {session.role} · {session.user?.email}</p></div><button className="cloud-secondary" onClick={signOut}>Sign out</button></div>
     <div className="cloud-warning"><b>Evidence-first records</b><span>Supplier quotations are saved as unverified. No prices, demand or profit are invented. Existing local browser data remains separate.</span></div>
-    <div className="cloud-tabs">{Object.entries(modules).map(([key, value]) => <button key={key} className={tab === key ? 'selected' : ''} onClick={() => { setTab(key); setQuery(''); setError(''); }}>{value.title}</button>)}<button className={tab === 'sales' ? 'selected' : ''} onClick={() => { setTab('sales'); setError(''); }}>Retailer Sales Orders</button><button className={tab === 'finance' ? 'selected' : ''} onClick={() => { setTab('finance'); setError(''); }}>Finance & Cashbook</button></div>
-    {tab === 'sales' ? <CloudSalesOrders /> : tab === 'finance' ? <CloudFinance /> : <div className="cloud-layout">
+    <div className="cloud-tabs">{Object.entries(modules).map(([key, value]) => <button key={key} className={tab === key ? 'selected' : ''} onClick={() => { setTab(key); setQuery(''); setError(''); }}>{value.title}</button>)}<button className={tab === 'sales' ? 'selected' : ''} onClick={() => { setTab('sales'); setError(''); }}>Retailer Sales Orders</button><button className={tab === 'finance' ? 'selected' : ''} onClick={() => { setTab('finance'); setError(''); }}>Finance & Cashbook</button><button className={tab === 'invoices' ? 'selected' : ''} onClick={() => { setTab('invoices'); setError(''); }}>Retailer Invoices</button></div>
+    {tab === 'sales' ? <CloudSalesOrders /> : tab === 'finance' ? <CloudFinance /> : tab === 'invoices' ? <CloudInvoices /> : <div className="cloud-layout">
       <div className="cloud-list">
         <div className="cloud-list-head"><div><h2>{current.title}</h2><p>{records.length} records loaded</p></div><input placeholder="Search records…" value={query} onChange={e => setQuery(e.target.value)}/></div>
         {error && <p className="cloud-error">{error}</p>}
