@@ -23,7 +23,7 @@ Status definitions: planned, in_development, implemented, tested, blocked.
 | Frontend authentication/API connection | Client integration | implemented | API client, auth UX | Production build passed; auth workflow tests pending |
 | Retailer/Supplier/Product frontend screens | Client integration | implemented | API client, forms | Production build passed; CRUD workflow tests pending |
 | Pre-orders and order management | Sales | planned | Retailer, Offer, Product | Not started |
-| Purchase orders and goods receipt | Procurement | planned | Supplier, quotation, orders | Not started |
+| Purchase order draft/place/list API | Procurement | implemented | Supplier, Product, workspace roles | API integration test pending |\n| Goods receipt and stock posting API | Inventory | implemented | Purchase order, MongoDB transactions | Replica-set integration test pending |\n| Inventory on-hand and weighted-average cost | Inventory | implemented | Goods receipt, Product | Integration test pending |
 | Inventory and warehouse | Inventory | planned | Product, purchase orders | Not started |
 | Receivables/payables and cashbook | Finance | planned | Orders, purchases, payment records | Not started |
 | Logistics and delivery proof | Logistics | planned | Orders, vehicles, routes | Not started |
