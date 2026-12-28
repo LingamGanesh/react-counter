@@ -138,3 +138,17 @@ Create body example:
 The workflow is draft → pending approval → approved → fulfilled. A pending order can be rejected; draft, pending and approved orders can be cancelled. Approval checks available stock and reserves it from the `MAIN` warehouse inside a MongoDB transaction. Fulfilment deducts on-hand stock and releases the reservation. Cancellation of an approved order releases its reservation without deducting on-hand stock. Approval/fulfilment/cancellation and their audit events are transactional.
 
 The order stores user-entered selling prices and computes line totals/subtotal; no tax, discount, freight, credit limit or margin calculation is inferred. This is not an invoice, delivery proof, accounts receivable entry or payment receipt. Configure MongoDB as a replica set before using transactional order actions.
+
+
+## Cashbook (manual entries only)
+
+| Method | Path | Role | Purpose |
+|---|---|---|---|
+| GET | `/cashbook?page=1&limit=25&direction=expense&from=2026-12-01&to=2026-12-31` | Any active workspace member | List manual cashbook entries |
+| GET | `/cashbook/summary?from=2026-12-01&to=2026-12-31` | Any active workspace member | Sum income, expenses and net |
+| POST | `/cashbook` | Owner, admin, manager | Record a manual income or expense |
+| POST | `/cashbook/:id/reverse` | Owner, admin, manager | Add an opposite compensating entry |
+
+Amounts are integer INR paise (₹1 = 100 paise); clients must not send floating-point rupee amounts. The original entry is immutable. Corrections create a single linked reversal entry; the unique index prevents reversing the same original twice. Cashbook entries are tenant-scoped and audited.
+
+This is an operational cashbook, not double-entry accounting. Manual income/expense entries are not invoices, customer receipts, supplier payments, receivables, payables, bank reconciliations, GST records or verified bank balances. Do not treat sales fulfilment or goods receipt as money movement. Invoice and payment allocation workflows remain unimplemented.
