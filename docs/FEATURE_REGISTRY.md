@@ -5,8 +5,8 @@ Status definitions: planned, in_development, implemented, tested, blocked.
 
 | Feature | Module | Status | Dependencies | Test coverage |
 |---|---|---|---|---|
-| Existing 12 frontend modules | Core UI | implemented | React/Vite/localStorage | Existing UI; full workflow test pending |
-| Environment validation | Backend | implemented | Node.js, Zod | Environment tests added |
+| Existing 12 frontend modules | Core UI | tested | React/Vite/localStorage | Production build passed; full workflow test pending |
+| Environment validation | Backend | tested | Node.js, Zod | Environment tests passed in CI |
 | MongoDB connection/readiness | Backend | implemented | MongoDB URI | Live DB integration test pending |
 | User registration/login | Authentication | implemented | MongoDB, JWT, bcrypt | API integration tests pending |
 | Auth endpoint rate limit | Security | implemented | Express rate limit | Integration test pending |
@@ -18,10 +18,10 @@ Status definitions: planned, in_development, implemented, tested, blocked.
 | Supplier CRUD API | Supplier management | implemented | Auth, workspace, MongoDB | Integration test pending |
 | Product catalogue CRUD API | Product catalogue | implemented | Auth, workspace, MongoDB | Integration test pending |
 | Supplier quotation capture | Procurement | implemented | Supplier, Product, evidence metadata | Integration test pending |
-| Offer calculation preview API | Pricing | implemented | User-entered cost assumptions | Unit tests added; CI pending |
+| Offer calculation preview API | Pricing | tested | User-entered cost assumptions | Unit tests passed in CI |
 | Offer persistence/approval workflow | Pricing | planned | Offer model, roles, audit | Not started |
-| Frontend authentication/API connection | Client integration | implemented | API client, auth UX | Frontend build pending |
-| Retailer/Supplier/Product frontend screens | Client integration | implemented | API client, forms | Frontend build pending |
+| Frontend authentication/API connection | Client integration | implemented | API client, auth UX | Production build passed; auth workflow tests pending |
+| Retailer/Supplier/Product frontend screens | Client integration | implemented | API client, forms | Production build passed; CRUD workflow tests pending |
 | Pre-orders and order management | Sales | planned | Retailer, Offer, Product | Not started |
 | Purchase orders and goods receipt | Procurement | planned | Supplier, quotation, orders | Not started |
 | Inventory and warehouse | Inventory | planned | Product, purchase orders | Not started |
