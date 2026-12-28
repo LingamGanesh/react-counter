@@ -110,3 +110,31 @@ Create PO body example:
 Place is an internal workflow state; it does not email the supplier or initiate payment. Goods receipt accepts `receiptNumber`, optional `warehouseCode` (default `MAIN`), and lines containing `purchaseOrderLineId` plus `quantityReceived`. Over-receipt and duplicate receipt numbers are rejected. Partial receipts keep the PO open; fully received POs move to `received`.
 
 Goods receipt updates on-hand stock and weighted average unit cost. Inventory is read at `GET /inventory?q=term`. The receipt write uses a MongoDB transaction; configure MongoDB as a replica set (including a single-node local replica set) before using receipt posting. This workflow does not record supplier invoices, tax liability, accounts payable, or payments.
+
+
+## Retailer sales orders
+
+| Method | Path | Role | Purpose |
+|---|---|---|---|
+| GET | `/sales-orders?status=pending_approval&page=1&limit=25` | Any active workspace member | List orders |
+| POST | `/sales-orders` | Owner, admin, manager, sales | Create a draft order for an active retailer |
+| POST | `/sales-orders/:id/submit` | Owner, admin, manager, sales | Submit a draft for approval |
+| POST | `/sales-orders/:id/approve` | Owner, admin, manager | Approve and reserve stock |
+| POST | `/sales-orders/:id/reject` | Owner, admin, manager | Reject a pending order with a reason |
+| POST | `/sales-orders/:id/fulfill` | Owner, admin, manager | Deduct reserved stock and mark fulfilled |
+| POST | `/sales-orders/:id/cancel` | Owner, admin, manager | Cancel draft/pending/approved order and release reservation |
+
+Create body example:
+```json
+{
+  "orderNumber": "SO-2026-0001",
+  "retailerId": "24-character MongoDB id",
+  "lines": [
+    { "productId": "24-character MongoDB id", "quantity": 5, "unit": "case", "unitPrice": 520 }
+  ]
+}
+```
+
+The workflow is draft → pending approval → approved → fulfilled. A pending order can be rejected; draft, pending and approved orders can be cancelled. Approval checks available stock and reserves it from the `MAIN` warehouse inside a MongoDB transaction. Fulfilment deducts on-hand stock and releases the reservation. Cancellation of an approved order releases its reservation without deducting on-hand stock. Approval/fulfilment/cancellation and their audit events are transactional.
+
+The order stores user-entered selling prices and computes line totals/subtotal; no tax, discount, freight, credit limit or margin calculation is inferred. This is not an invoice, delivery proof, accounts receivable entry or payment receipt. Configure MongoDB as a replica set before using transactional order actions.
