@@ -84,3 +84,29 @@ Validation error:
 ```
 
 All endpoints enforce active membership in the token's business workspace. Mutating retailer, supplier, product and quotation records writes an audit event.
+
+
+## Purchase orders and goods receipt
+
+| Method | Path | Role | Purpose |
+|---|---|---|---|
+| GET | `/purchase-orders?status=draft&page=1&limit=25` | Any active workspace member | List purchase orders |
+| POST | `/purchase-orders` | Owner, admin, manager | Create a draft PO from active workspace supplier/products |
+| POST | `/purchase-orders/:id/place` | Owner, admin, manager | Move a draft PO to placed |
+| POST | `/purchase-orders/:id/receipts` | Owner, admin, manager | Record a partial/full goods receipt and update stock |
+
+Create PO body example:
+```json
+{
+  "poNumber": "PO-2026-0001",
+  "supplierId": "24-character MongoDB id",
+  "expectedDeliveryDate": "2027-01-10T00:00:00.000Z",
+  "lines": [
+    { "productId": "24-character MongoDB id", "quantity": 20, "unit": "case", "unitCost": 450 }
+  ]
+}
+```
+
+Place is an internal workflow state; it does not email the supplier or initiate payment. Goods receipt accepts `receiptNumber`, optional `warehouseCode` (default `MAIN`), and lines containing `purchaseOrderLineId` plus `quantityReceived`. Over-receipt and duplicate receipt numbers are rejected. Partial receipts keep the PO open; fully received POs move to `received`.
+
+Goods receipt updates on-hand stock and weighted average unit cost. Inventory is read at `GET /inventory?q=term`. The receipt write uses a MongoDB transaction; configure MongoDB as a replica set (including a single-node local replica set) before using receipt posting. This workflow does not record supplier invoices, tax liability, accounts payable, or payments.
