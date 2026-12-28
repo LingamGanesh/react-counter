@@ -22,6 +22,8 @@ Status definitions: planned, in_development, implemented, tested, blocked.
 | Offer persistence/approval workflow | Pricing | planned | Offer model, roles, audit | Not started |
 | Frontend authentication/API connection | Client integration | implemented | API client, auth UX | Production build passed; auth workflow tests pending |
 | Retailer/Supplier/Product frontend screens | Client integration | implemented | API client, forms | Production build passed; CRUD workflow tests pending |
+| Retailer research profile and editable shop detail page | Retailer CRM | implemented | Retailer CRUD, structured visit/research fields | Frontend build pending; API integration pending |
+| Saved retailer audio recordings | Retailer CRM | implemented | Browser MediaRecorder, MongoDB, workspace auth, audit log | Manual microphone and API integration tests pending |
 | Retailer sales order create/list/submit | Sales | implemented | Retailer, Product, workspace roles | API integration test pending |
 | Sales order approval and stock reservation | Sales | implemented | Inventory, MongoDB transactions | Replica-set integration test pending |
 | Sales order reject/cancel/fulfil | Sales | implemented | Inventory, audit events | Replica-set integration test pending |
@@ -57,6 +59,15 @@ No feature is labelled tested until the relevant automated tests pass.
 
 | Feature | Module | Status | Boundary |
 |---|---|---|---|
-| Browser voice-to-text input | Local forms and cloud operations | implemented | Microphone is started by the user; transcript is inserted into editable fields and must be reviewed before saving. Requires browser speech-recognition support and microphone permission. Raw audio is not stored or uploaded by FounderOS. |
+| Browser voice-to-text input | Local forms and cloud operations | implemented | Microphone is started by the user; transcript is inserted into editable fields and must be reviewed before saving. Requires browser speech-recognition support and microphone permission. Raw audio is not stored by this feature. |
+| Actual audio recording and playback | Retailer shop profile | implemented | Explicit Record / Stop & Save; MediaRecorder audio stored in the active MongoDB workspace (5 MB per recording); authenticated playback; microphone permission and HTTPS or localhost required. |
 
 The remaining Phase 4 finance capabilities are deliberately not marked implemented until their data models, immutable posting rules, API permissions, audit trail, tests and UI are delivered.
+
+## Retailer research profile and audio
+
+Retailer records now support visit date, observed products, observed prices, demand discussed, competitor observations, credit/payment terms, next follow-up date and extended research notes. The retailer register opens a dedicated shop profile; profile details can be edited without creating a duplicate shop. Empty values remain explicitly unrecorded.
+
+Voice notes are actual audio files, not speech-to-text. A user starts and stops recording, then the browser uploads the audio to the authenticated retailer profile. Recordings are workspace-scoped, limited to 5 MB each, listed with timestamps and playable from the profile. Browser microphone access requires permission and a secure context (HTTPS or localhost). These recordings are stored in MongoDB; database backups and retention policy must include the audio collection. No transcription is generated automatically.
+
+Mobile layout uses a single-column profile/edit flow, stacked controls, responsive cards and horizontally scrollable data tables. Existing local-first data is not migrated or overwritten.
