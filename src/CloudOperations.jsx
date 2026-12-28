@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { apiRequest, authApi, clearCloudSession, getCloudSession, saveCloudSession } from './services/founderosApi.js';
 import './cloud-operations.css';
+import CloudSalesOrders from './CloudSalesOrders.jsx';
 
 const modules = {
   retailers: {
@@ -62,7 +63,7 @@ export default function CloudOperations() {
   }, [session, current, query]);
 
   useEffect(() => { load(); }, [load]);
-  useEffect(() => { setForm(emptyValues(modules[tab].fields)); }, [tab]);
+  useEffect(() => { if (modules[tab]) setForm(emptyValues(modules[tab].fields)); }, [tab]);
 
   async function submitAuth(event) {
     event.preventDefault(); setBusy(true); setError('');
@@ -128,8 +129,8 @@ export default function CloudOperations() {
   return <section className="cloud-wrap">
     <div className="cloud-head"><div><small>FOUNDEROS · BUSINESS OPERATIONS</small><h1>Cloud Operations</h1><p>{session.business?.name} · {session.role} · {session.user?.email}</p></div><button className="cloud-secondary" onClick={signOut}>Sign out</button></div>
     <div className="cloud-warning"><b>Evidence-first records</b><span>Supplier quotations are saved as unverified. No prices, demand or profit are invented. Existing local browser data remains separate.</span></div>
-    <div className="cloud-tabs">{Object.entries(modules).map(([key, value]) => <button key={key} className={tab === key ? 'selected' : ''} onClick={() => { setTab(key); setQuery(''); setError(''); }}>{value.title}</button>)}</div>
-    <div className="cloud-layout">
+    <div className="cloud-tabs">{Object.entries(modules).map(([key, value]) => <button key={key} className={tab === key ? 'selected' : ''} onClick={() => { setTab(key); setQuery(''); setError(''); }}>{value.title}</button>)}<button className={tab === 'sales' ? 'selected' : ''} onClick={() => { setTab('sales'); setError(''); }}>Retailer Sales Orders</button></div>
+    {tab === 'sales' ? <CloudSalesOrders /> : <div className="cloud-layout">
       <div className="cloud-list">
         <div className="cloud-list-head"><div><h2>{current.title}</h2><p>{records.length} records loaded</p></div><input placeholder="Search records…" value={query} onChange={e => setQuery(e.target.value)}/></div>
         {error && <p className="cloud-error">{error}</p>}
@@ -143,6 +144,6 @@ export default function CloudOperations() {
         {tab === 'retailers' && <p className="cloud-note">Contact permission defaults to No. Capture explicit permission before sales/marketing follow-ups.</p>}
         <button className="cloud-primary" disabled={busy}>{busy ? 'Saving…' : 'Save record'}</button>
       </form>
-    </div>
+    </div>}
   </section>;
 }
